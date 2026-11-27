@@ -3,7 +3,7 @@
 Rizin has modular architecture, thus adding support for a new architecture is very easy, if you
 are fluent in C. For various reasons it might be easier to implement it out of the tree. For this we
 will need two C files mainly, called `asm_mycpu.c` in `librz/arch/p/asm/` , `arch_mycpu.c` in `librz/arch/p/` and declare the asm plugin in architecture plugin file .
-Add the newly created architecture plugin file in meson.build
+Add the newly created architecture plugin file in meson.build file (`librz/arch/meson.build`)
 
 The key thing of RzAsm plugin is a structure
 
@@ -83,7 +83,7 @@ This file is an architecture plugin wrapper that ties together assembler,analysi
 RZ_ARCH_PLUGIN_DEFINE_DEPRECATED(mycpu); // or any other suitable macro from deprecated_arch_helper.h
 ```
 
-**If neeeded also add:**
+**Add your main logic,helper functions in these :**
 
 - `librz/arch/isa/mycpu/` — create this directory with your ISA definition files (instruction tables, opcode maps, disassembler/assembler logic)
 
@@ -97,8 +97,10 @@ into the way the rest of plugins are built.
 **List of affected files:**
 
 - `librz/arch/p/asm_mycpu.c`
-  That's where most of our code will be, the key part is to declare a `RzAsmPlugin` containing a valid `disassemble`
+  That's where the main functions lie, the key part is to declare a `RzAsmPlugin` containing a valid `disassemble`
   field, a function pointer to the actual disassembler function.
+
+- `librz/arch/isa/mycpu/` contains all files containing the actual logic (assembler.c, disassembler.c, etc), ISA definitions etc.
 
 - `librz/arch/meson.build`
   The build is handled by meson, we have to add our plugin to the list of things to be compiled :

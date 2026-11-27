@@ -6,7 +6,7 @@ and so on. This is because Rizin requires every architecture plugin
 to provide also analysis information about every opcode. At the moment
 the implementation of disassembly and opcodes analysis is separated between
 two modules - RzAsm and RzAnalysis. Thus, we need to write an analysis plugin too.
-The principle is very similar - you just need to create a C file in `librz/arch/p/analysis/` and declare it in corresponding architecture plugin file `librz/arch/p/arch_mycpu.c`.
+The principle is very similar - you just need to create a C file in `librz/arch/p/analysis/`, declare it in corresponding architecture plugin file `librz/arch/p/arch_mycpu.c` and make sure your architecture plugin file is listed in the `librz/arch/meson.build` file .
 
 They structure of RzAnalysis plugin looks like
 
@@ -17,13 +17,13 @@ RzAnalysisPlugin rz_analysis_plugin_v810 = {
 	.license = "LGPL3",
 	.arch = "mycpu",
 	.bits = 32,
-	.op = mycpu_op,
+	.op = mycpu_anop,
 	.esil = true,
 	.set_reg_profile = set_reg_profile,
 };
 ```
 
-Like with disassembly plugin there is a key function - `mycpu_op` which scans the opcode and builds
+Like with disassembly plugin there is a key function - `mycpu_anop` which scans the opcode and builds
 RzAnalysisOp structure. On the other hand, in this example analysis plugins also performs uplifting to
 ESIL, which is enabled in `.esil = true` statement. Thus, `mycpu_op` obliged to fill the
 corresponding RzAnalysisOp ESIL field for the opcodes. Second important thing for ESIL uplifting and
@@ -31,7 +31,7 @@ emulation - register profile, like in debugger, which is set within `set_reg_pro
 
 **analysis_mycpu.c:**
 This is a dummy example please go check real life examples
-[in the source](https://github.com/rizinorg/rizin/blob/dev/librz/analysis/p/analysis_snes.c).
+[in the source](https://github.com/rizinorg/rizin/blob/dev/librz/arch/p/analysis/analysis_snes.c).
 
 ```c
 /* rizin - LGPL - Copyright 2022 - user */
@@ -97,7 +97,7 @@ RZ_API RzLibStruct rizin_plugin = {
 #endif
 ```
 
-After creating this plugin, include this plugin file in corresponding `librz/arch/p/arch_mycpu.c`
+After creating the plugin, include this file in corresponding `librz/arch/p/arch_mycpu.c`
 
 After compiling rizin will list this plugin in the rz-asm output:
 
@@ -110,4 +110,5 @@ Note the `A` just appeared on the left column (a=asm, d=disasm, A=analyze, e=ESI
 Examples:
 
 - [RzAnalysis plugin for Alpha architecture using Capstone](https://github.com/rizinorg/rizin/blob/dev/librz/arch/p/analysis/analysis_alpha_cs.c)
+- [RzAnalysis plugin for Loongarch architecture using Capstone](https://github.com/rizinorg/rizin/blob/dev/librz/arch/p/analysis/analysis_loongarch_cs.c)
 - [RzAnalysis plugin for AVR architecture](https://github.com/rizinorg/rizin/blob/dev/librz/arch/p/analysis/analysis_avr.c)
